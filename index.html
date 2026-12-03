@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utsav — Diwali lights for your Mac</title>
+<meta name="description" content="Marigold torans, twinkling lights, swinging akash kandils and fireworks hanging from your Mac's menu bar. Free for macOS.">
+<meta property="og:title" content="Utsav — Diwali lights for your Mac">
+<meta property="og:description" content="Marigold torans, twinkling lights, swinging lanterns and fireworks for your Mac's menu bar.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --bg: #12061c;
+    --bg2: #2a0b33;
+    --text: #f7ecdf;
+    --muted: #c9b6c9;
+    --saffron: #ff9933;
+    --gold: #f4c430;
+    --pink: #ff2e88;
+    --card: rgba(255, 255, 255, 0.05);
+    --line: rgba(255, 255, 255, 0.1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    color: var(--text);
+    background: radial-gradient(1200px 700px at 50% -10%, #4a1150 0%, transparent 60%),
+                linear-gradient(180deg, var(--bg2) 0%, var(--bg) 45%, #0b0412 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero { text-align: center; padding: 72px 0 32px; }
+  .hero img.icon { width: 112px; height: 112px; filter: drop-shadow(0 10px 30px rgba(255, 153, 51, 0.35)); }
+  h1 {
+    font-size: clamp(40px, 7vw, 68px);
+    line-height: 1.05;
+    margin: 18px 0 12px;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--gold), var(--saffron) 45%, var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+.edition { display: inline-block; margin: 0 0 14px; padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(244,196,48,.45); color: var(--gold); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  .tagline { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
+  .cta { display: inline-flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 26px; border-radius: 999px; font-weight: 600; text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--saffron), #ff5e3a);
+    color: #1b0710;
+    box-shadow: 0 8px 30px rgba(255, 120, 40, 0.4);
+  }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 38px rgba(255, 120, 40, 0.55); }
+  .btn.ghost { color: var(--text); border: 1px solid var(--line); }
+  .btn.ghost:hover { background: var(--card); }
+  .meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+  /* Mock Mac screen with live decorations */
+  .screen {
+    position: relative; margin: 40px auto 0; max-width: 1000px; aspect-ratio: 16 / 9;
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 10px rgba(255, 255, 255, 0.03);
+    background:
+      radial-gradient(900px 400px at 70% 110%, rgba(255, 140, 60, 0.35), transparent 60%),
+      radial-gradient(700px 500px at 15% 0%, rgba(120, 60, 200, 0.45), transparent 60%),
+      linear-gradient(180deg, #1c1240 0%, #3a1546 55%, #5a2032 100%);
+  }
+  .menubar {
+    position: absolute; inset: 0 0 auto 0; height: 26px; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; font-size: 13px; color: rgba(255, 255, 255, 0.92);
+    background: rgba(20, 10, 30, 0.35);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  .menubar span { margin-right: 16px; }
+  .menubar b { font-weight: 700; }
+  .menubar .right span { margin: 0 0 0 14px; }
+  .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+  section { padding: 72px 0 8px; }
+  h2 { font-size: clamp(28px, 4vw, 38px); margin: 0 0 8px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .card .emoji { font-size: 30px; }
+  .card h3 { margin: 8px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .menu-demo {
+    display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 32px; align-items: center;
+  }
+  @media (max-width: 760px) { .menu-demo { grid-template-columns: 1fr; } }
+  .nsmenu {
+    background: rgba(40, 30, 50, 0.85); border: 1px solid var(--line); border-radius: 12px;
+    padding: 6px; font-size: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+  .nsmenu div { padding: 4px 12px 4px 28px; border-radius: 6px; position: relative; display: flex; justify-content: space-between; }
+  .nsmenu div.on::before { content: "✓"; position: absolute; left: 10px; }
+  .nsmenu div.hdr { color: var(--muted); }
+  .nsmenu div.sub::after { content: "›"; color: var(--muted); }
+  .nsmenu div kbd { color: var(--muted); font-family: inherit; }
+  .nsmenu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 8px; }
+  .nsmenu div:hover:not(.hdr) { background: #2f6fe0; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ol.steps li {
+    counter-increment: s; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 18px 20px 18px 66px; position: relative;
+  }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 18px; top: 16px;
+    width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--gold), var(--saffron)); color: #2a0b14; font-weight: 700;
+  }
+  code { background: rgba(255, 255, 255, 0.08); padding: 2px 7px; border-radius: 6px; font-size: 0.88em; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  footer { text-align: center; color: var(--muted); padding: 72px 0 48px; font-size: 14px; }
+  footer .big { font-size: 28px; color: var(--text); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <img class="icon" src="icon.png" alt="Utsav app icon: a glowing diya">
+  <h1>Utsav</h1>
+  <div class="edition">Diwali Edition</div>
+  <p class="tagline">Marigold torans, twinkling lights, swinging akash kandils and fireworks, hanging from your Mac's menu bar.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/praveenprk/utsav/releases/latest/download/Utsav.zip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42L11 13.6V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2H5z"/></svg>
+      Download for Mac
+    </a>
+    <a class="btn ghost" href="#install">How to install</a>
+  </div>
+  <div class="meta">Free · macOS 13 or later · Apple Silicon &amp; Intel</div>
+
+  <div class="screen" aria-label="Preview of the decorations hanging from a Mac menu bar">
+    <div class="menubar">
+      <div><span></span><b style="margin-right:16px">Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div>
+      <div class="right"><span>🪔</span><span>Wi-Fi</span><span id="clock">Fri 8 Nov 7:30 PM</span></div>
+    </div>
+    <canvas id="sky"></canvas>
+  </div>
+</header>
+
+<section class="wrap" id="features">
+  <h2>Everything you'd hang at home</h2>
+  <p class="sub">Each piece can be turned on or off from the 🪔 menu.</p>
+  <div class="grid">
+    <div class="card"><div class="emoji">🌼</div><h3>Marigold toran</h3><p>Orange and yellow garlands with mango leaves, and hanging strands that end in little temple bells.</p></div>
+    <div class="card"><div class="emoji">💡</div><h3>String lights</h3><p>Saffron, gold, rani pink, green and peacock-blue bulbs that glow and sway. Choose Steady, Twinkle, Chase or Colour Wave.</p></div>
+    <div class="card"><div class="emoji">🏮</div><h3>Akash kandils</h3><p>Star and traditional lanterns that swing gently and flicker.</p></div>
+    <div class="card"><div class="emoji">✨</div><h3>Golden sparkles</h3><p>Tiny phuljhadi sparks drift down from the lights.</p></div>
+    <div class="card"><div class="emoji">🎆</div><h3>Fireworks</h3><p>Rockets rise up your screen and burst into peonies, rings and golden willows, every minute or two or whenever you want.</p></div>
+    <div class="card"><div class="emoji">🪶</div><h3>Light as a feather</h3><p>Animated by Core Animation on the GPU, so it uses almost no CPU. It doesn't block clicks and stays out of full-screen apps.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="menu-demo">
+    <div class="nsmenu" aria-hidden="true">
+      <div class="hdr">✨ Happy Diwali! ✨</div><hr>
+      <div>Hide Decorations <kbd>⌘H</kbd></div>
+      <div>Behind Windows <kbd>⌘B</kbd></div><hr>
+      <div class="on">String Lights</div>
+      <div class="on">Marigold Toran</div>
+      <div class="on">Akash Kandil Lanterns</div>
+      <div class="on">Golden Sparkles</div><hr>
+      <div class="sub">Light Pattern</div>
+      <div class="sub">Fireworks</div>
+      <div class="sub">Opacity</div><hr>
+      <div class="on">Launch at Login</div><hr>
+      <div>Quit Utsav <kbd>⌘Q</kbd></div>
+    </div>
+    <div>
+      <h2>Make it yours</h2>
+      <p class="sub">Everything is in the 🪔 menu bar icon.</p>
+      <p>Pick a light pattern, choose how often fireworks go off (or press <b>Light Some Now!</b> for a celebration on demand), or switch on <b>Behind Windows</b> while you work so the decorations stay on your desktop, under your apps. It can also start automatically at login. It decorates every display you have.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <h2>Install in a minute</h2>
+  <p class="sub">The app isn't from the Mac App Store yet, so macOS asks you to confirm the first launch.</p>
+  <ol class="steps">
+    <li><b>Download</b> <a href="https://github.com/praveenprk/utsav/releases/latest/download/Utsav.zip">Utsav.zip</a> and double-click it to unzip.</li>
+    <li>Drag <b>Utsav</b> into your <b>Applications</b> folder.</li>
+    <li>The first time, <b>right-click the app → Open</b>, then click <b>Open</b> again. (On newer macOS, if you only see “Done”, go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.)</li>
+    <li>Look for the 🪔 in your menu bar and turn on <b>Launch at Login</b>. Happy Diwali!</li>
+  </ol>
+</section>
+
+<section class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Will it slow down my Mac?</summary><p>No. The lights, lanterns, sparkles and fireworks are animated by macOS's own graphics engine on the GPU, and the app itself sits at about 0% CPU.</p></details>
+  <details><summary>Can it stay out of my way while I work?</summary><p>Yes. Turn on <b>Behind Windows</b> in the 🪔 menu and the lights and fireworks stay on your desktop, under your app windows.</p></details>
+  <details><summary>Does it cover my menu bar icons?</summary><p>No. Everything hangs from the bottom edge of the menu bar, so your menus and status icons stay clear. Clicks pass straight through the decorations.</p></details>
+  <details><summary>Does it work with other holiday apps like Snowy?</summary><p>Yes. Run both and get snow and diyas together.</p></details>
+  <details><summary>How do I remove it?</summary><p>Choose <b>Quit Utsav</b> from the 🪔 menu and move the app from Applications to the Bin.</p></details>
+  <details><summary>Is there an iPad version?</summary><p>Not yet. A Mac App Store release, iPad widgets and more festivals (Holi, Eid, Christmas) are on the roadmap.</p></details>
+</section>
+
+<footer class="wrap">
+  <div class="big">🪔 शुभ दीपावली 🪔</div>
+  Wishing you light, joy and prosperity.<br>
+  <a href="https://github.com/praveenprk/utsav/releases">All releases</a>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LIGHTS = ['#FF9933', '#FFD23F', '#FF2E88', '#2EE06A', '#B45CFF', '#FF3B30', '#3FD0FF'];
+  const LANTERNS = ['#E0115F', '#FF8C00', '#8E24AA', '#00A86B', '#D62828'];
+  const MB = 26;               // mock menu bar height
+  let W, H, span, bulbs, lanterns, strands, sparks = [], rockets = [], parts = [];
+
+  function layout() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = r.width; H = r.height;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(2, Math.round(W / 170));
+    span = W / n;
+    bulbs = []; lanterns = []; strands = [];
+    let idx = 0;
+    const per = Math.max(4, Math.floor(span / 26));
+    for (let i = -1; i < n; i++) {
+      const x0 = span / 2 + i * span;
+      for (let j = 0; j < per; j++) {
+        const x = x0 + (j + 0.5) / per * span;
+        if (x < -6 || x > W + 6) continue;
+        bulbs.push({ x, y: wireY(x), tilt: (idx % 2 ? -0.16 : 0.16), c: idx % LIGHTS.length,
+                     ph: Math.random() * 6.28, f: 1.2 + Math.random() * 2, i: idx++ });
+      }
+    }
+    for (let i = 1; i < n; i++) {
+      const x = i * span;
+      if (i % 2) lanterns.push({ x, len: 30 + (i % 4 === 1 ? 0 : 16), kind: (i >> 1) % 2,
+                                 c: (i >> 1) % LANTERNS.length, ph: Math.random() * 6.28 });
+      else strands.push({ x, len: 42 + (i % 4 === 0 ? 14 : 0) });
+    }
+  }
+  const frac = v => v - Math.floor(v);
+  const toranY = x => MB + 0.5 + 8.6 * Math.sin(Math.PI * frac(x / span));
+  const wireY = x => MB + 1.5 + 15 * Math.sin(Math.PI * frac((x - span / 2) / span));
+
+  function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+  function marigold(x, y, r, col) {
+    ctx.fillStyle = col === 0 ? '#cc6200' : '#cc9a06';
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832; circle(x + Math.cos(a) * r * .58, y + Math.sin(a) * r * .58, r * .44); }
+    ctx.fillStyle = col === 0 ? '#FF7A00' : '#FFC107';
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + .3; circle(x + Math.cos(a) * r * .3, y + Math.sin(a) * r * .3, r * .42); }
+    ctx.fillStyle = '#ffd98a'; circle(x, y, r * .28);
+  }
+  function leaf(x, y, ang, len) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(4.2, len * .4, 0, len); ctx.quadraticCurveTo(-4.2, len * .4, 0, 0);
+    ctx.fillStyle = '#2E7D32'; ctx.fill(); ctx.restore();
+  }
+  function glow(x, y, r, col, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, col + Math.round(a * 220).toString(16).padStart(2, '0'));
+    g.addColorStop(1, col + '00');
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function star(R, s) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rad = (i % 2 ? R * .48 : R) * s;
+      const px = Math.cos(a) * rad, py = R + Math.sin(a) * rad;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function intensity(b, t) {
+    const v = .5 + .5 * Math.sin(t * b.f + b.ph);
+    return .2 + .8 * Math.pow(v, 2.2);
+  }
+
+  function launch() {
+    const x = W * (.15 + Math.random() * .7);
+    rockets.push({ x, y: H + 4, vx: (Math.random() - .5) * 40, vy: -Math.sqrt(2 * 260 * (H - H * (.25 + Math.random() * .2))),
+                   c: LIGHTS[Math.floor(Math.random() * LIGHTS.length)] });
+  }
+  function burst(r) {
+    const willow = Math.random() < .3, n = 70 + Math.random() * 40, max = 120 + Math.random() * 60;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.2832, s = max * Math.sqrt(.15 + Math.random() * .85);
+      const life = willow ? 2.4 + Math.random() : 1.3 + Math.random() * .7;
+      parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life, max: life,
+                   c: willow ? '#FFC766' : r.c, g: willow ? 50 : 75, drag: willow ? .35 : .22 });
+    }
+  }
+
+  let last = performance.now(), nextFw = 1.2;
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const t = now / 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    // Fireworks (behind the garland)
+    nextFw -= dt;
+    if (nextFw <= 0) { const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) setTimeout(launch, i * 350); nextFw = 2.5 + Math.random() * 3; }
+    rockets = rockets.filter(r => {
+      r.vy += 260 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+      ctx.fillStyle = '#fff3d0'; circle(r.x, r.y, 1.8);
+      if (Math.random() < .7) parts.push({ x: r.x, y: r.y, vx: (Math.random() - .5) * 30, vy: 20 + Math.random() * 30, life: .4, max: .4, c: '#FFCC73', g: 60, drag: .5 });
+      if (r.vy >= -25) { burst(r); return false; }
+      return true;
+    });
+    ctx.lineCap = 'round';
+    parts = parts.filter(p => {
+      const k = Math.pow(p.drag, dt);
+      p.vx *= k; p.vy = p.vy * k + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      if (p.life <= 0) return false;
+      let a = Math.pow(p.life / p.max, .8);
+      if (p.life / p.max < .4) a *= .3 + Math.random() * .7;
+      ctx.globalAlpha = a; ctx.strokeStyle = p.c; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .05, p.y - p.vy * .05); ctx.stroke();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+
+    // Leaves
+    for (let x = 3, k = 0; x < W; x += 11, k++) leaf(x, MB - 1, k % 2 ? -.12 : .12, Math.min(toranY(x) - MB + 9, 18));
+    // Wire
+    ctx.strokeStyle = 'rgba(30,58,30,.95)'; ctx.lineWidth = 1.1; ctx.beginPath();
+    for (let x = -4; x < W + 4; x += 3) x === -4 ? ctx.moveTo(x, wireY(x)) : ctx.lineTo(x, wireY(x));
+    ctx.stroke();
+    // Strands
+    for (const s of strands) {
+      ctx.strokeStyle = 'rgba(244,196,48,.8)'; ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.moveTo(s.x, MB); ctx.lineTo(s.x, MB + s.len); ctx.stroke();
+      for (let y = MB + 5, n = 0; y < MB + s.len - 2; y += 6.2, n++) marigold(s.x, y, 3.7, n % 2);
+      ctx.fillStyle = '#F4C430'; ctx.beginPath();
+      const by = MB + s.len;
+      ctx.moveTo(s.x - 3.4, by + 6.8); ctx.quadraticCurveTo(s.x - 3.4, by, s.x, by);
+      ctx.quadraticCurveTo(s.x + 3.4, by, s.x + 3.4, by + 6.8); ctx.fill();
+    }
+    // Toran garland
+    for (let x = -5, n = 0; x < W + 5; n++) {
+      marigold(x, toranY(x), 4.6, Math.floor(n / 6) % 2);
+      const slope = 8.6 * Math.PI / span * Math.cos(Math.PI * frac(x / span));
+      x += 4 / Math.sqrt(1 + slope * slope);
+    }
+    // Bulbs
+    for (const b of bulbs) {
+      const I = reduce ? 1 : intensity(b, t), tilt = b.tilt + .04 * Math.sin(t * 1.3 + b.ph);
+      const cx = b.x - Math.sin(tilt) * 8, cy = b.y + Math.cos(tilt) * 8;
+      glow(cx, cy, 14, LIGHTS[b.c], .85 * I);
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(tilt);
+      ctx.fillStyle = '#2a512a'; ctx.fillRect(-1.8, -.5, 3.6, 4);
+      ctx.globalAlpha = .35 + .65 * I; ctx.fillStyle = LIGHTS[b.c];
+      ctx.beginPath(); ctx.ellipse(0, 7.75, 3, 4.75, 0, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = .2 + .45 * I; ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(-.9, 6.3, .8, 1.8, 0, 0, 6.2832); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+      if (!reduce && Math.random() < .004) sparks.push({ x: cx, y: cy + 4, vx: (Math.random() - .5) * 30, vy: Math.random() * 20, life: 1.4 });
+    }
+    // Lanterns
+    for (const l of lanterns) {
+      const sw = reduce ? 0 : .06 * Math.sin(t * 1.15 + l.ph), col = LANTERNS[l.c], s = 13;
+      const fl = .8 + .12 * Math.sin(t * 7.3 + l.ph) + .08 * Math.sin(t * 11.7 + l.ph);
+      ctx.save(); ctx.translate(l.x, MB + .5); ctx.rotate(sw);
+      ctx.strokeStyle = 'rgba(244,196,48,.9)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, l.len); ctx.stroke();
+      ctx.translate(0, l.len);
+      glow(0, s * 1.05, s * 2.8, '#FFD27A', .55 * fl);
+      ctx.fillStyle = col; ctx.strokeStyle = '#F4C430';
+      if (l.kind === 0) {
+        star(s, 1); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(0, s * .45); ctx.fillStyle = `rgba(255,230,150,${.25 + .55 * fl})`; star(s, .55); ctx.fill(); ctx.restore();
+        ctx.lineWidth = .9;
+        for (const dx of [-4, 0, 4]) { ctx.beginPath(); ctx.moveTo(0, s * 1.45); ctx.lineTo(dx, s * 1.45 + (dx ? 12 : 15)); ctx.stroke(); }
+      } else {
+        ctx.fillStyle = '#F4C430'; ctx.fillRect(-s * .35, 0, s * .7, 3);
+        ctx.fillStyle = col; ctx.beginPath();
+        const p = [[-.35, 0], [-.95, .55], [-.95, 1.25], [-.35, 1.8], [.35, 1.8], [.95, 1.25], [.95, .55], [.35, 0]];
+        p.forEach(([u, v], i) => i ? ctx.lineTo(u * s, 3 + v * s) : ctx.moveTo(u * s, 3 + v * s));
+        ctx.closePath(); ctx.fill(); ctx.lineWidth = .8; ctx.stroke();
+        ctx.fillStyle = `rgba(255,230,150,${.25 + .55 * fl})`; ctx.fillRect(-s * .6, 3 + s * .6, s * 1.2, s * .6);
+        for (let i = 0; i < 5; i++) {
+          const x = (i - 2) * s * .16, by = 3 + s * 1.8, wob = Math.sin(t * 3 + i * 1.3) * 3;
+          ctx.strokeStyle = i % 2 ? '#ffffffaa' : '#F4C430'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(x, by); ctx.quadraticCurveTo(x + wob, by + 8, x + wob / 2, by + 14 + (i % 2) * 4); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      if (!reduce && Math.random() < .02) sparks.push({ x: l.x, y: MB + l.len + 22, vx: (Math.random() - .5) * 30, vy: Math.random() * 20, life: 1.6 });
+    }
+    // Sparkles
+    sparks = sparks.filter(s => {
+      s.vy += 45 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      if (s.life <= 0) return false;
+      const a = Math.min(1, s.life), len = .8 + 2 * a;
+      ctx.strokeStyle = `rgba(255,225,140,${a})`; ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.moveTo(s.x - len, s.y); ctx.lineTo(s.x + len, s.y); ctx.moveTo(s.x, s.y - len); ctx.lineTo(s.x, s.y + len); ctx.stroke();
+      return true;
+    });
+
+    if (!reduce) requestAnimationFrame(frame);
+  }
+
+  layout();
+  addEventListener('resize', layout);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
