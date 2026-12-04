@@ -265,8 +265,8 @@
 </section>
 
 <footer class="wrap">
-  <div class="big" id="foot-greet">🪔 शुभ दीपावली 🪔</div>
-  Wishing you light, joy and prosperity.<br>
+  <div class="big">✨ Happy celebrating ✨</div>
+  Wishing you light, joy and good times, whatever you celebrate.<br>
   <a href="releases.html">Release notes</a> · <a href="https://github.com/praveenprk/utsav/releases">All releases</a>
 </footer>
 
@@ -311,11 +311,11 @@
   const WINTER_PALETTES = ['Red & Green','Vintage','Candy Cane','Icy Blue','Gold & Silver','Champagne','Warm White','Cool White','Gold','Pastel','Rainbow'];
   const FESTIVALS = {
     diwali: { name:'Diwali', styles:ALL_STYLES, palettes:['Festive Multicolour','Marigold','Rangoli','Peacock','Rani Pink','Gold','Warm White','Cool White','Pastel','Rainbow'],
-              palette:'Festive Multicolour', greet:'शुभ दीपावली 🪔', footer:'🪔 शुभ दीपावली 🪔', sub:'Diwali on your desktop.', clock:'Sun 8 Nov 7:30 PM' },
+              palette:'Festive Multicolour', greet:'शुभ दीपावली 🪔', sub:'Diwali on your desktop.', clock:'Sun 8 Nov 7:30 PM' },
     christmas: { name:'Christmas', styles:SHARED_STYLES, palettes:WINTER_PALETTES, palette:'Red & Green', greet:'Merry Christmas 🎄',
-              footer:'🎄 Merry Christmas 🎄', sub:'Christmas on your desktop.', clock:'Thu 24 Dec 7:30 PM', hangs:['bauble','star','candy','bauble'] },
+              sub:'Christmas on your desktop.', clock:'Thu 24 Dec 7:30 PM', hangs:['bauble','star','candy','bauble'] },
     newYear: { name:'New Year', styles:SHARED_STYLES, palettes:WINTER_PALETTES, palette:'Gold & Silver', greet:'Happy New Year ✨',
-              footer:'✨ Happy New Year ✨', sub:'New Year on your desktop.', clock:'Thu 31 Dec 11:59 PM', hangs:['star','clock','bauble','flute'] }
+              sub:'New Year on your desktop.', clock:'Thu 31 Dec 11:59 PM', hangs:['star','clock','bauble','flute'] }
   };
   const GOLD_SILVER = PALETTES['Gold & Silver'];
   // Same rules as the app's automatic mode: Oct–Nov Diwali, Dec 1–24 Christmas, Dec 25–Jan 6 New Year.
@@ -731,7 +731,6 @@
     $('mock-sub').textContent = F.sub;
     $('mock-greet').textContent = F.greet;
     $('mock-fest').textContent = (f === autoFest ? 'Automatic: ' : '') + F.name + '　⌄';
-    $('foot-greet').textContent = F.footer;
     rockets = []; parts = []; sparks = []; confetti = [];
     nextFw = f === 'newYear' ? .6 : 1.2; nextConfetti = 1.2;
     syncMock();
