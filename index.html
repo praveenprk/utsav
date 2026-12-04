@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Utsav — Diwali lights for your Mac</title>
-<meta name="description" content="Marigold torans, twinkling lights, swinging akash kandils and fireworks hanging from your Mac's menu bar. Free for macOS.">
-<meta property="og:title" content="Utsav — Diwali lights for your Mac">
-<meta property="og:description" content="Marigold torans, twinkling lights, swinging lanterns and fireworks for your Mac's menu bar.">
+<title>Utsav — Festive lights for your Mac: Diwali, Christmas and New Year</title>
+<meta name="description" content="Festive decorations hanging from your Mac's menu bar: string lights, a pine garland and falling snow for Christmas, fireworks and confetti for New Year, marigold torans and akash kandils for Diwali. Free for macOS.">
+<meta property="og:title" content="Utsav — Festive lights for your Mac">
+<meta property="og:description" content="String lights, garlands, snow, fireworks and confetti hanging from your Mac's menu bar. Diwali, Christmas and New Year, switched automatically.">
 <meta property="og:image" content="icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
@@ -86,6 +86,24 @@
   .menubar span { margin-right: 16px; }
   .menubar b { font-weight: 700; }
   .menubar .right span { margin: 0 0 0 14px; }
+  .screen.christmas {
+    background:
+      radial-gradient(900px 420px at 70% 115%, rgba(120, 170, 255, 0.28), transparent 60%),
+      radial-gradient(700px 500px at 15% 0%, rgba(40, 90, 160, 0.45), transparent 60%),
+      linear-gradient(180deg, #0d1b3a 0%, #1b2d55 55%, #2b3f66 100%);
+  }
+  .screen.newYear {
+    background:
+      radial-gradient(900px 400px at 70% 110%, rgba(244, 196, 48, 0.22), transparent 60%),
+      radial-gradient(700px 500px at 15% 0%, rgba(70, 60, 160, 0.45), transparent 60%),
+      linear-gradient(180deg, #0b0b24 0%, #1a1740 55%, #2a2050 100%);
+  }
+  .fest-switch { display:inline-flex; gap:4px; margin:34px auto 0; padding:4px; border-radius:999px; background:var(--card); border:1px solid var(--line); }
+  .fest-switch button { font:inherit; font-size:15px; color:var(--muted); background:none; border:0; border-radius:999px; padding:8px 16px; cursor:pointer; }
+  .fest-switch button[aria-pressed="true"] { background:rgba(255,255,255,.14); color:#fff; }
+  .fest-switch button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .fest-note { font-size:13px; color:var(--muted); margin-top:8px; }
+  .fest-wrap + .screen { margin-top: 18px; }
   .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
   .preview-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; max-width:1000px; margin:18px auto 0; text-align:left; }
@@ -149,8 +167,8 @@
 <header class="hero wrap">
   <img class="icon" src="icon.png" alt="Utsav app icon: a glowing diya">
   <h1>Utsav</h1>
-  <div class="edition">Diwali Edition</div>
-  <p class="tagline">Marigold torans, twinkling lights, swinging akash kandils and fireworks, hanging from your Mac's menu bar.</p>
+  <div class="edition">New in 1.3: Christmas &amp; New Year</div>
+  <p class="tagline">Festive lights for your Mac's menu bar. A pine garland and snow for Christmas, fireworks and confetti for New Year, marigold torans and akash kandils for Diwali. It switches by itself.</p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/praveenprk/utsav/releases/latest/download/Utsav.zip">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42L11 13.6V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2H5z"/></svg>
@@ -161,10 +179,16 @@
   <div class="meta">Free · macOS 13 or later · Apple Silicon &amp; Intel</div>
   <div class="meta" id="version-line" hidden></div>
 
-  <div class="screen" aria-label="Preview of the decorations hanging from a Mac menu bar">
+  <div class="fest-wrap"><div class="fest-switch" aria-label="Preview a festival">
+    <button type="button" data-fest="diwali" aria-pressed="false">🪔 Diwali</button>
+    <button type="button" data-fest="christmas" aria-pressed="false">🎄 Christmas</button>
+    <button type="button" data-fest="newYear" aria-pressed="false">✨ New Year</button>
+  </div>
+  <div class="fest-note">Utsav picks the festival for today's date. You can also choose one yourself.</div></div>
+  <div class="screen" id="screen" aria-label="Preview of the decorations hanging from a Mac menu bar">
     <div class="menubar">
       <div><span></span><b style="margin-right:16px">Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div>
-      <div class="right"><span>🪔</span><span>Wi-Fi</span><span id="clock">Fri 8 Nov 7:30 PM</span></div>
+      <div class="right"><span>🪔</span><span>Wi-Fi</span><span id="clock">Sun 8 Nov 7:30 PM</span></div>
     </div>
     <canvas id="sky" aria-label="Animated preview of Utsav decorations"></canvas>
   </div>
@@ -177,13 +201,13 @@
 </header>
 
 <section class="wrap" id="features">
-  <h2>Everything you'd hang at home</h2>
-  <p class="sub">Each piece can be turned on or off from the 🪔 menu.</p>
+  <h2>Decorations for every festival</h2>
+  <p class="sub">Utsav knows the calendar. Diwali in October and November, Christmas from 1 December, New Year from Christmas Day to 6 January. Each piece can be turned on or off from the 🪔 menu.</p>
   <div class="grid">
-    <div class="card"><div class="emoji">🌼</div><h3>Marigold toran</h3><p>Orange and yellow garlands with mango leaves, and hanging strands that end in little temple bells.</p></div>
-    <div class="card"><div class="emoji">💡</div><h3>String lights</h3><p>Saffron, gold, rani pink, green and peacock-blue bulbs that glow and sway. Choose from nine bulb styles, nine patterns and ten colour palettes.</p></div>
-    <div class="card"><div class="emoji">🏮</div><h3>Akash kandils</h3><p>Star and traditional lanterns that swing gently and flicker.</p></div>
-    <div class="card"><div class="emoji">✨</div><h3>Golden sparkles</h3><p>Tiny phuljhadi sparks drift down from the lights.</p></div>
+    <div class="card"><div class="emoji">🎄</div><h3>Christmas</h3><p>A pine garland with pinecones and red berries, swinging glass baubles, stars and candy canes, snow falling across your screen and a snow drift along the bottom.</p></div>
+    <div class="card"><div class="emoji">🥂</div><h3>New Year</h3><p>Gold and silver fireworks, bursts of confetti, midnight clocks, champagne flutes and a “Happy New Year” banner hanging from the garland.</p></div>
+    <div class="card"><div class="emoji">🪔</div><h3>Diwali</h3><p>A marigold toran with mango leaves and temple bells, swinging akash kandils, golden phuljhadi sparkles and fireworks.</p></div>
+    <div class="card"><div class="emoji">💡</div><h3>String lights</h3><p>Bulbs that glow and sway, with nine patterns and palettes for every festival: Red &amp; Green, Candy Cane, Icy Blue, Gold &amp; Silver, Marigold, Rangoli and more.</p></div>
     <div class="card"><div class="emoji">🎆</div><h3>Fireworks</h3><p>Rockets rise up your screen and burst into peonies, rings and golden willows, every minute or two or whenever you want.</p></div>
     <div class="card"><div class="emoji">🪟</div><h3>Your screen, your way</h3><p>Hang lights at the top or around the screen. Put decorations behind windows to keep them on your desktop while you work.</p></div>
     <div class="card"><div class="emoji">🪶</div><h3>Light as a feather</h3><p>Animated by Core Animation on the GPU. Decorations don’t block clicks and stay out of full-screen apps.</p></div>
@@ -193,23 +217,24 @@
 <section class="wrap">
   <div class="menu-demo">
     <div class="settings-panel" aria-hidden="true">
-      <div class="panel-head"><span class="panel-icon"><img src="icon.png" alt=""></span><div><strong>Utsav</strong><small>Diwali on your desktop.</small></div><span class="switch master-switch"></span></div>
-      <div class="tabs"><span class="selected">Lights</span><span>Decor</span><span>Fireworks</span></div>
+      <div class="panel-head"><span class="panel-icon"><img src="icon.png" alt=""></span><div><strong>Utsav</strong><small id="mock-sub">Diwali on your desktop.</small></div><span class="switch master-switch"></span></div>
+      <div class="tabs"><span class="selected">Lights</span><span>Decor</span><span>Sky</span></div>
+      <div class="panel-row" style="margin:-4px 0 8px"><span>Festival</span><span class="pill" id="mock-fest">Automatic: Diwali　⌄</span></div>
       <div class="panel-card"><div class="panel-row"><b>💡 &nbsp;String lights</b><span class="switch"></span></div>
       <div class="panel-preview" aria-hidden="true"><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span></div>
       <div class="panel-row"><span>Placement</span><span class="seg-choice"><b>Top only</b> Around screen</span></div>
-      <div class="panel-row"><span>Bulbs</span><span class="pill">Classic Bulbs　⌄</span></div>
+      <div class="panel-row"><span>Bulbs</span><span class="pill" id="mock-style">Classic Bulbs　⌄</span></div>
       <div class="panel-row"><span>Pattern</span><span class="pill">Twinkle　⌄</span></div>
-      <div class="panel-row"><span>Colours</span><span class="pill">Festive Multicolour　⌄</span></div>
+      <div class="panel-row"><span>Colours</span><span class="pill" id="mock-pal">Festive Multicolour　⌄</span></div>
       <hr style="border:0;border-top:1px solid #ffffff18;margin:8px 0">
       <div class="panel-row"><span>Behind windows</span><span class="switch"></span></div>
       <div class="panel-row"><span>Launch at login</span><span class="switch"></span></div></div>
-      <div class="panel-foot"><span>शुभ दीपावली 🪔</span><span>⏻ Quit</span></div>
+      <div class="panel-foot"><span id="mock-greet">शुभ दीपावली 🪔</span><span>⏻ Quit</span></div>
     </div>
     <div>
       <h2>Make it yours</h2>
       <p class="sub">Click the 🪔 menu bar icon to open the settings popover.</p>
-      <p>Choose Top only or Around screen placement, then make the lights your own with nine bulb styles, nine patterns and ten palettes. The Decor and Fireworks tabs include Marigold toran, Akash kandil lanterns, Golden sparkles, an opacity slider and <b>Light some now!</b>. Turn on <b>Behind windows</b> to keep decorations on your desktop, under your apps, or enable <b>Launch at login</b>.</p>
+      <p>Leave <b>Festival</b> on Automatic, or pick Diwali, Christmas or New Year yourself. Choose Top only or Around screen placement, then make the lights your own with bulb styles, patterns and palettes for each festival. The Decor and Sky tabs hold that festival's decorations: a toran and kandils, or a pine garland, ornaments and snow, plus fireworks, confetti, an opacity slider and <b>Light some now!</b> Each festival remembers its own look. Turn on <b>Behind windows</b> to keep decorations on your desktop, under your apps, or enable <b>Launch at login</b>.</p>
     </div>
   </div>
 </section>
@@ -221,25 +246,26 @@
     <li><b>Download</b> <a href="https://github.com/praveenprk/utsav/releases/latest/download/Utsav.zip">Utsav.zip</a> and double-click it to unzip.</li>
     <li>Drag <b>Utsav</b> into your <b>Applications</b> folder.</li>
     <li>The first time, <b>right-click the app → Open</b>, then click <b>Open</b> again. (On newer macOS, if you only see “Done”, go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.)</li>
-    <li>Look for the 🪔 in your menu bar and turn on <b>Launch at Login</b>. Happy Diwali!</li>
+    <li>Look for the 🪔 in your menu bar and turn on <b>Launch at Login</b>. Happy holidays!</li>
   </ol>
 </section>
 
 <section class="wrap">
   <h2>Questions</h2>
-  <details><summary>Will it slow down my Mac?</summary><p>No. The lights, lanterns, sparkles and fireworks are animated by macOS's own graphics engine on the GPU, and the app itself sits at about 0% CPU.</p></details>
+  <details><summary>Will it slow down my Mac?</summary><p>No. The lights, ornaments, snow and fireworks are animated by macOS's own graphics engine on the GPU, and the app itself sits at about 0% CPU.</p></details>
   <details><summary>Can it stay out of my way while I work?</summary><p>Yes. Turn on <b>Behind Windows</b> in the 🪔 menu and the lights and fireworks stay on your desktop, under your app windows.</p></details>
   <details><summary>Can I change where the lights go?</summary><p>Yes. Choose <b>Top only</b> or <b>Around screen</b> to run lights down the sides and along the bottom too.</p></details>
-  <details><summary>Can I choose how the lights look?</summary><p>Yes. Pick from nine bulb styles, nine patterns and ten palettes, including Lotus, Jhalar Curtain, Twinkle, Meteor and Peacock.</p></details>
+  <details><summary>Which festivals does it decorate for?</summary><p>Diwali, Christmas and New Year. On <b>Automatic</b>, Utsav switches by itself: Diwali through October and November, Christmas from 1 to 24 December, and New Year from 25 December to 6 January. The rest of the year you get plain festive lights. You can also pick a festival yourself from the 🪔 menu.</p></details>
+  <details><summary>Can I choose how the lights look?</summary><p>Yes. Each festival has its own bulb styles and palettes, from Lotus, Jhalar Curtain and Peacock for Diwali to Candy Cane, Icy Blue and Gold &amp; Silver for Christmas and New Year, with nine patterns including Twinkle and Meteor.</p></details>
   <details><summary>What does Behind windows do?</summary><p>It keeps decorations on your desktop, underneath app windows while you work.</p></details>
   <details><summary>Does it cover my menu bar icons?</summary><p>No. Everything hangs from the bottom edge of the menu bar, so your menus and status icons stay clear. Clicks pass straight through the decorations.</p></details>
   <details><summary>Does it work alongside other desktop apps and wallpapers?</summary><p>Yes. Utsav sits on top of your wallpaper and works with your other apps; clicks pass straight through.</p></details>
   <details><summary>How do I remove it?</summary><p>Choose <b>Quit Utsav</b> from the 🪔 menu and move the app from Applications to the Bin.</p></details>
-  <details><summary>Is there an iPad version?</summary><p>Not yet. A Mac App Store release, iPad widgets and more festivals (Holi, Eid, Christmas) are on the roadmap.</p></details>
+  <details><summary>Is there an iPad version?</summary><p>Not yet. A Mac App Store release, iPad widgets and more festivals (Holi, Eid, Halloween) are on the roadmap.</p></details>
 </section>
 
 <footer class="wrap">
-  <div class="big">🪔 शुभ दीपावली 🪔</div>
+  <div class="big" id="foot-greet">🪔 शुभ दीपावली 🪔</div>
   Wishing you light, joy and prosperity.<br>
   <a href="releases.html">Release notes</a> · <a href="https://github.com/praveenprk/utsav/releases">All releases</a>
 </footer>
@@ -275,13 +301,38 @@
     Peacock:['#1E6FD9','#00A3A3','#2EAD5B','#F4C430'],'Rani Pink':['#FF2E88','#E0115F','#FF66B3','#B45CFF'],
     Gold:['#FFD23F','#F4C430','#FFB300','#FFE08A'],'Warm White':['#FFE3B0','#FFD58A','#FFEBC7'],
     'Cool White':['#E8F4FF','#CFE8FF','#FFFFFF'],Pastel:['#FFB3C7','#B5EAD7','#C7CEEA','#FFDAC1','#E2F0CB'],
-    Rainbow:['#FF3B30','#FF9500','#FFCC00','#34C759','#00C7BE','#007AFF','#AF52DE']
+    Rainbow:['#FF3B30','#FF9500','#FFCC00','#34C759','#00C7BE','#007AFF','#AF52DE'],
+    'Red & Green':['#C8102E','#0B7A3C','#F4C430','#FFF3D6','#9A1B30'], Vintage:['#C9A227','#E09F3E','#9CAF88','#9E2B25','#F5EBDD'],
+    'Candy Cane':['#D62828','#FFFFFF','#FF6B6B','#FFD1D1'], 'Icy Blue':['#9AD6FF','#5AB3E8','#E8F7FF','#6EC6E6','#BFEFFF'],
+    'Gold & Silver':['#F4C430','#D4AF37','#C7CCD6','#FFE9A8','#E8E8E8'], Champagne:['#F7E7CE','#DCC48E','#FFF8EE','#CBAE7A','#E8D8A8']
   };
+  const ALL_STYLES = ['Classic Bulbs','Rice Lights','Fairy Lights','Lotus','Diya Lamps','Little Stars','Globes','Jhalar Curtain','8-bit'];
+  const SHARED_STYLES = ['Classic Bulbs','Rice Lights','Fairy Lights','Little Stars','Globes','8-bit'];
+  const WINTER_PALETTES = ['Red & Green','Vintage','Candy Cane','Icy Blue','Gold & Silver','Champagne','Warm White','Cool White','Gold','Pastel','Rainbow'];
+  const FESTIVALS = {
+    diwali: { name:'Diwali', styles:ALL_STYLES, palettes:['Festive Multicolour','Marigold','Rangoli','Peacock','Rani Pink','Gold','Warm White','Cool White','Pastel','Rainbow'],
+              palette:'Festive Multicolour', greet:'शुभ दीपावली 🪔', footer:'🪔 शुभ दीपावली 🪔', sub:'Diwali on your desktop.', clock:'Sun 8 Nov 7:30 PM' },
+    christmas: { name:'Christmas', styles:SHARED_STYLES, palettes:WINTER_PALETTES, palette:'Red & Green', greet:'Merry Christmas 🎄',
+              footer:'🎄 Merry Christmas 🎄', sub:'Christmas on your desktop.', clock:'Thu 24 Dec 7:30 PM', hangs:['bauble','star','candy','bauble'] },
+    newYear: { name:'New Year', styles:SHARED_STYLES, palettes:WINTER_PALETTES, palette:'Gold & Silver', greet:'Happy New Year ✨',
+              footer:'✨ Happy New Year ✨', sub:'New Year on your desktop.', clock:'Thu 31 Dec 11:59 PM', hangs:['star','clock','bauble','flute'] }
+  };
+  const GOLD_SILVER = PALETTES['Gold & Silver'];
+  // Same rules as the app's automatic mode: Oct–Nov Diwali, Dec 1–24 Christmas, Dec 25–Jan 6 New Year.
+  function festivalForDate(d) {
+    const m = d.getMonth() + 1, day = d.getDate();
+    if (m === 12) return day <= 24 ? 'christmas' : 'newYear';
+    if (m === 1 && day <= 6) return 'newYear';
+    return 'diwali';
+  }
+  const today = new Date(), autoFest = festivalForDate(today);
+  const bannerYear = today.getMonth() === 11 ? today.getFullYear() + 1 : today.getFullYear();
+  let fest = autoFest;
   let LIGHTS = PALETTES['Festive Multicolour'];
   const selected = id => document.getElementById(id).value;
   const LANTERNS = ['#E0115F', '#FF8C00', '#8E24AA', '#00A86B', '#D62828'];
   const MB = 26;               // mock menu bar height
-  let W, H, span, bulbs, lanterns, strands, sparks = [], rockets = [], parts = [];
+  let W, H, span, bulbs, lanterns, strands, hangs, flakes, garland, sparks = [], rockets = [], parts = [], confetti = [];
 
   function layout() {
     const r = canvas.getBoundingClientRect();
@@ -320,6 +371,55 @@
       if (i % 2) lanterns.push({ x, len: 30 + (i % 4 === 1 ? 0 : 16), kind: (i >> 1) % 2,
                                  c: (i >> 1) % LANTERNS.length, ph: Math.random() * 6.28 });
       else strands.push({ x, len: 42 + (i % 4 === 0 ? 14 : 0) });
+    }
+    if (fest !== 'diwali') {
+      const kinds = FESTIVALS[fest].hangs;
+      hangs = [];
+      for (let i = 1; i < n; i++) {
+        const x = i * span;
+        if (fest === 'newYear' && Math.abs(x - W / 2) < 130) continue;   // room for the banner
+        hangs.push({ x, kind: kinds[i % kinds.length], len: 18 + (i % 3) * 12, c: i, ph: Math.random() * 6.28 });
+      }
+      buildGarland(dpr);
+    }
+    flakes = [];
+    if (fest === 'christmas') {
+      const count = Math.round(W * H / 4200);
+      for (let i = 0; i < count; i++) flakes.push(newFlake(Math.random() * H));
+    }
+  }
+  function newFlake(y) {
+    const r = .7 + Math.pow(Math.random(), 2) * 2.4;
+    return { x: Math.random() * W, y, r, vy: 10 + r * 11, ph: Math.random() * 6.28, a: .45 + r / 5 };
+  }
+  // Pine garland: needles, pinecones and berries drawn once per layout, then blitted every frame.
+  function buildGarland(dpr) {
+    garland = document.createElement('canvas');
+    garland.width = W * dpr; garland.height = (MB + 30) * dpr;
+    const g = garland.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const greens = ['#173d22', '#1f4d2b', '#2a6337', '#2f7040', '#3b8048'];
+    g.lineCap = 'round';
+    for (let x = -8; x < W + 8; x += 1.6) {
+      const y = toranY(x) - 2;
+      for (let k = 0; k < 4; k++) {
+        const a = .15 + rnd() * (Math.PI - .3), l = 4 + rnd() * 6;
+        g.strokeStyle = greens[(rnd() * greens.length) | 0]; g.lineWidth = .9 + rnd() * .6;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l * .85); g.stroke();
+      }
+    }
+    for (let x = 14; x < W; x += 26 + rnd() * 22) {
+      const y = toranY(x) + 3;
+      if (rnd() < .4) {
+        g.fillStyle = '#5c3418'; g.beginPath(); g.ellipse(x, y + 3, 2.6, 4.2, 0, 0, 6.2832); g.fill();
+        g.strokeStyle = '#8a5a2e'; g.lineWidth = .6;
+        for (let k = -2; k <= 2; k += 2) { g.beginPath(); g.moveTo(x - 2.2, y + 3 + k); g.lineTo(x + 2.2, y + 3 + k); g.stroke(); }
+      } else {
+        for (const [dx, dy] of [[-2.1, .4], [2.1, .4], [0, -1.8]]) {
+          g.fillStyle = '#B3102A'; g.beginPath(); g.arc(x + dx, y + dy, 1.9, 0, 6.2832); g.fill();
+          g.fillStyle = '#ff9a9a'; g.beginPath(); g.arc(x + dx - .6, y + dy - .6, .5, 0, 6.2832); g.fill();
+        }
+      }
     }
   }
   const frac = v => v - Math.floor(v);
@@ -371,7 +471,7 @@
   function launch() {
     const x = W * (.15 + Math.random() * .7);
     rockets.push({ x, y: H + 4, vx: (Math.random() - .5) * 40, vy: -Math.sqrt(2 * 260 * (H - H * (.25 + Math.random() * .2))),
-                   c: LIGHTS[Math.floor(Math.random() * LIGHTS.length)] });
+                   c: (fest === 'newYear' ? GOLD_SILVER : LIGHTS)[Math.floor(Math.random() * (fest === 'newYear' ? GOLD_SILVER : LIGHTS).length)] });
   }
   function burst(r) {
     const willow = Math.random() < .3, n = 70 + Math.random() * 40, max = 120 + Math.random() * 60;
@@ -383,14 +483,112 @@
     }
   }
 
-  let last = performance.now(), nextFw = 1.2;
+  function ornament(o, t) {
+    const sw = reduce ? 0 : .07 * Math.sin(t * 1.1 + o.ph);
+    ctx.save(); ctx.translate(o.x, toranY(o.x) + 2); ctx.rotate(sw);
+    ctx.strokeStyle = 'rgba(244,196,48,.85)'; ctx.lineWidth = .9;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, o.len); ctx.stroke();
+    ctx.translate(0, o.len);
+    if (o.kind === 'bauble') {
+      const r = 9, col = LIGHTS[o.c % LIGHTS.length];
+      glow(0, r + 4, r * 2.6, col, .3);
+      ctx.fillStyle = '#D4AF37'; ctx.fillRect(-3, 0, 6, 4);
+      ctx.fillStyle = col; circle(0, r + 4, r);
+      const sh = ctx.createRadialGradient(-3, r + 1, 1, 0, r + 4, r);
+      sh.addColorStop(0, 'rgba(255,255,255,.35)'); sh.addColorStop(.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)');
+      ctx.fillStyle = sh; circle(0, r + 4, r);
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(-3.4, r, 1.6, 2.6, -.5, 0, 6.2832); ctx.fill();
+    } else if (o.kind === 'star') {
+      glow(0, 9, 24, '#FFD27A', .45);
+      ctx.fillStyle = '#F4C430'; ctx.strokeStyle = '#B8860B'; ctx.lineWidth = .8;
+      star(10, 1); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(0, 3.5); ctx.fillStyle = 'rgba(255,245,200,.7)'; star(6.5, .55); ctx.fill(); ctx.restore();
+    } else if (o.kind === 'candy') {
+      ctx.translate(-4, -2);
+      const path = () => { ctx.beginPath(); ctx.moveTo(8, 9); ctx.lineTo(8, 6); ctx.arc(4, 6, 4, 0, Math.PI, true); ctx.lineTo(0, 26); };
+      ctx.lineCap = 'round'; ctx.lineWidth = 3.6; ctx.strokeStyle = '#fff'; path(); ctx.stroke();
+      ctx.setLineDash([2.6, 2.6]); ctx.strokeStyle = '#D62828'; ctx.lineCap = 'butt'; path(); ctx.stroke(); ctx.setLineDash([]);
+    } else if (o.kind === 'clock') {
+      glow(0, 11, 22, '#FFE9A8', .3);
+      ctx.fillStyle = '#D4AF37'; ctx.fillRect(-2, 0, 4, 3);
+      ctx.fillStyle = '#FFF8E6'; circle(0, 11, 8.5);
+      ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 11, 8.5, 0, 6.2832); ctx.stroke();
+      ctx.strokeStyle = '#1a1740'; ctx.lineCap = 'round'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, 11); ctx.lineTo(0, 5); ctx.moveTo(0, 11); ctx.lineTo(-.6, 6.6); ctx.stroke();
+      ctx.fillStyle = '#C8102E'; circle(0, 11, 1);
+    } else if (o.kind === 'flute') {
+      ctx.fillStyle = 'rgba(247,231,206,.85)'; ctx.beginPath();
+      ctx.moveTo(-3.6, 2); ctx.lineTo(3.6, 2); ctx.lineTo(1.4, 15); ctx.lineTo(-1.4, 15); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#DDE4EE'; ctx.lineWidth = .9; ctx.beginPath();
+      ctx.moveTo(-4, 0); ctx.lineTo(-1.4, 15); ctx.lineTo(1.4, 15); ctx.lineTo(4, 0);
+      ctx.moveTo(0, 15); ctx.lineTo(0, 23); ctx.moveTo(-4, 23); ctx.lineTo(4, 23); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      for (let k = 0; k < 3; k++) circle(((k * 7 + Math.floor(t * 2)) % 5) - 2 , 13 - ((t * 6 + k * 4) % 10), .55);
+    }
+    ctx.restore();
+  }
+  function banner(t) {
+    const text = `Happy New Year ${bannerYear} ✨`, sw = reduce ? 0 : .025 * Math.sin(t * .9);
+    ctx.save(); ctx.translate(W / 2, toranY(W / 2) + 2); ctx.rotate(sw);
+    ctx.font = '600 15px -apple-system, BlinkMacSystemFont, sans-serif';
+    const w = ctx.measureText(text).width + 30, h = 30, y = 22;
+    ctx.strokeStyle = 'rgba(244,196,48,.85)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-w / 2 + 12, y); ctx.moveTo(0, 0); ctx.lineTo(w / 2 - 12, y); ctx.stroke();
+    glow(0, y + h / 2, w * .7, '#F4C430', .18);
+    ctx.fillStyle = '#1d2340'; ctx.strokeStyle = '#F4C430'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-w / 2, y, w, h, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F4C430'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, y + h / 2 + 1);
+    ctx.restore();
+  }
+  function confettiBurst() {
+    const x = W * (.2 + Math.random() * .6), y = H * (.25 + Math.random() * .2);
+    const cols = ['#F4C430', '#E8E8E8', '#FF2E88', '#3FD0FF', '#FFE9A8', '#B45CFF'];
+    for (let i = 0; i < 46; i++) {
+      const a = Math.random() * 6.2832, s = 60 + Math.random() * 140;
+      confetti.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 14,
+                      c: cols[i % cols.length], round: i % 4 === 0, life: 3 + Math.random() * 1.5 });
+    }
+  }
+
+  let last = performance.now(), nextFw = 1.2, nextConfetti = 2.5;
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     const t = now / 1000;
     ctx.clearRect(0, 0, W, H);
 
     // Fireworks (behind the garland)
-    nextFw -= dt;
+    if (fest === 'christmas') {
+      ctx.fillStyle = '#fff';
+      for (const f of flakes) {
+        if (!reduce) { f.y += f.vy * dt; f.x += Math.sin(t * .7 + f.ph) * 10 * dt; }
+        if (f.y > H + 4) Object.assign(f, newFlake(MB - 4));
+        ctx.globalAlpha = f.a; circle(f.x, f.y, f.r);
+      }
+      ctx.globalAlpha = 1;
+      // snow drift along the bottom edge
+      const dg = ctx.createLinearGradient(0, H - 26, 0, H);
+      dg.addColorStop(0, '#eef6ff'); dg.addColorStop(1, '#cfe0f5');
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 8) ctx.lineTo(x, H - 12 - 7 * Math.sin(x / 90) - 4 * Math.sin(x / 37 + 1));
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    }
+    if (fest === 'newYear' && !reduce) {
+      nextConfetti -= dt;
+      if (nextConfetti <= 0) { confettiBurst(); nextConfetti = 3.5 + Math.random() * 3; }
+    }
+    confetti = confetti.filter(c => {
+      const k = Math.pow(.3, dt);
+      c.vx *= k; c.vy = c.vy * k + 70 * dt; c.x += (c.vx + Math.sin(c.rot) * 12) * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.life -= dt;
+      if (c.life <= 0) return false;
+      ctx.globalAlpha = Math.min(1, c.life); ctx.fillStyle = c.c;
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+      if (c.round) circle(0, 0, 2); else ctx.fillRect(-1.6, -3, 3.2 * Math.abs(Math.cos(c.rot * 1.7)) + .6, 6);
+      ctx.restore();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+
+    if (fest !== 'christmas') nextFw -= dt;
     if (nextFw <= 0) { const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) setTimeout(launch, i * 350); nextFw = 2.5 + Math.random() * 3; }
     rockets = rockets.filter(r => {
       r.vy += 260 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
@@ -413,13 +611,13 @@
     ctx.globalAlpha = 1;
 
     // Leaves
-    for (let x = 3, k = 0; x < W; x += 11, k++) leaf(x, MB - 1, k % 2 ? -.12 : .12, Math.min(toranY(x) - MB + 9, 18));
+    if (fest === 'diwali') for (let x = 3, k = 0; x < W; x += 11, k++) leaf(x, MB - 1, k % 2 ? -.12 : .12, Math.min(toranY(x) - MB + 9, 18));
     // Wire
     ctx.strokeStyle = 'rgba(30,58,30,.95)'; ctx.lineWidth = 1.1; ctx.beginPath();
     for (let x = -4; x < W + 4; x += 3) x === -4 ? ctx.moveTo(x, wireY(x)) : ctx.lineTo(x, wireY(x));
     ctx.stroke();
     // Strands
-    for (const s of strands) {
+    if (fest === 'diwali') for (const s of strands) {
       ctx.strokeStyle = 'rgba(244,196,48,.8)'; ctx.lineWidth = .8;
       ctx.beginPath(); ctx.moveTo(s.x, MB); ctx.lineTo(s.x, MB + s.len); ctx.stroke();
       for (let y = MB + 5, n = 0; y < MB + s.len - 2; y += 6.2, n++) marigold(s.x, y, 3.7, n % 2);
@@ -428,8 +626,9 @@
       ctx.moveTo(s.x - 3.4, by + 6.8); ctx.quadraticCurveTo(s.x - 3.4, by, s.x, by);
       ctx.quadraticCurveTo(s.x + 3.4, by, s.x + 3.4, by + 6.8); ctx.fill();
     }
-    // Toran garland
-    for (let x = -5, n = 0; x < W + 5; n++) {
+    // Garland: pine for Christmas and New Year, marigold toran for Diwali
+    if (fest !== 'diwali') ctx.drawImage(garland, 0, 0, W, MB + 30);
+    else for (let x = -5, n = 0; x < W + 5; n++) {
       marigold(x, toranY(x), 4.6, Math.floor(n / 6) % 2);
       const slope = 8.6 * Math.PI / span * Math.cos(Math.PI * frac(x / span));
       x += 4 / Math.sqrt(1 + slope * slope);
@@ -456,10 +655,12 @@
       ctx.globalAlpha = .2 + .45 * I; ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.ellipse(-.9, 6.3, .8, 1.8, 0, 0, 6.2832); ctx.fill();
       ctx.restore(); ctx.globalAlpha = 1;
-      if (!reduce && Math.random() < .004) sparks.push({ x: cx, y: cy + 4, vx: (Math.random() - .5) * 30, vy: Math.random() * 20, life: 1.4 });
+      if (!reduce && fest === 'diwali' && Math.random() < .004) sparks.push({ x: cx, y: cy + 4, vx: (Math.random() - .5) * 30, vy: Math.random() * 20, life: 1.4 });
     }
+    // Ornaments and banner
+    if (fest !== 'diwali') { for (const o of hangs) ornament(o, t); if (fest === 'newYear') banner(t); }
     // Lanterns
-    for (const l of lanterns) {
+    if (fest === 'diwali') for (const l of lanterns) {
       const sw = reduce ? 0 : .06 * Math.sin(t * 1.15 + l.ph), col = LANTERNS[l.c], s = 13;
       const fl = .8 + .12 * Math.sin(t * 7.3 + l.ph) + .08 * Math.sin(t * 11.7 + l.ph);
       ctx.save(); ctx.translate(l.x, MB + .5); ctx.rotate(sw);
@@ -509,13 +710,42 @@
   const observer = new IntersectionObserver(entries => { onscreen = entries[0].isIntersecting; onscreen ? resume() : pause(); });
   observer.observe(canvas);
   document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+  const $ = id => document.getElementById(id);
+  function syncMock() {
+    $('mock-style').textContent = selected('style') + '　⌄';
+    $('mock-pal').textContent = selected('palette') + '　⌄';
+  }
+  function fillSelect(sel, options, value) {
+    sel.replaceChildren(...options.map(o => new Option(o, o)));
+    sel.value = options.includes(value) ? value : options[0];
+  }
+  function setFestival(f) {
+    fest = f;
+    const F = FESTIVALS[f];
+    fillSelect($('style'), F.styles, selected('style'));
+    fillSelect($('palette'), F.palettes, F.palette);
+    LIGHTS = PALETTES[selected('palette')];
+    document.querySelectorAll('.fest-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fest === f)));
+    $('screen').className = 'screen ' + f;
+    $('clock').textContent = F.clock;
+    $('mock-sub').textContent = F.sub;
+    $('mock-greet').textContent = F.greet;
+    $('mock-fest').textContent = (f === autoFest ? 'Automatic: ' : '') + F.name + '　⌄';
+    $('foot-greet').textContent = F.footer;
+    rockets = []; parts = []; sparks = []; confetti = [];
+    nextFw = f === 'newYear' ? .6 : 1.2; nextConfetti = 1.2;
+    syncMock();
+    layout();
+    if (reduce) frame(performance.now());
+  }
+  document.querySelectorAll('.fest-switch button').forEach(b => b.addEventListener('click', () => setFestival(b.dataset.fest)));
   ['style','pattern','palette','placement'].forEach(id => document.getElementById(id).addEventListener('change', () => {
     if (id === 'palette') LIGHTS = PALETTES[selected('palette')];
+    syncMock();
     layout();
     if (reduce) frame(performance.now());
   }));
-  LIGHTS = PALETTES[selected('palette')];
-  layout();
+  setFestival(autoFest);
   addEventListener('resize', () => { layout(); if (reduce) frame(performance.now()); });
   if (reduce) frame(performance.now()); else resume();
 })();
