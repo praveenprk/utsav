@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utsav — Release notes</title>
+<meta name="description" content="Utsav release notes and downloads.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{--bg:#12061c;--bg2:#2a0b33;--text:#f7ecdf;--muted:#c9b6c9;--gold:#f4c430;--saffron:#ff9933;--pink:#ff2e88;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;color:var(--text);background:radial-gradient(1200px 700px at 50% -10%,#4a1150 0%,transparent 60%),linear-gradient(180deg,var(--bg2) 0%,var(--bg) 45%,#0b0412 100%);min-height:100vh}a{color:var(--gold)}.wrap{max-width:820px;margin:0 auto;padding:0 24px}header{text-align:center;padding:54px 0 18px}header img{width:82px;height:82px;filter:drop-shadow(0 8px 24px #ff993355)}h1{font-size:clamp(36px,7vw,58px);line-height:1.1;margin:12px 0;background:linear-gradient(90deg,var(--gold),var(--saffron) 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}.intro{color:var(--muted);margin:0}main{padding:18px 0 30px}.release{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:16px 0}.release.latest{border-color:#f4c43088;box-shadow:0 0 30px #ff993311}.release-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.release h2{font-size:24px;margin:0}.release time{color:var(--muted);font-size:14px}.badge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:#f4c430;color:#210f19;font-size:11px;font-weight:700;text-transform:uppercase;vertical-align:middle}.notes h3{font-size:18px;margin:18px 0 6px}.notes p{margin:8px 0;color:#eadce8}.notes ul{padding-left:24px;margin:8px 0}.notes li{margin:4px 0}.notes code{background:#ffffff18;padding:2px 6px;border-radius:5px}.download{display:inline-flex;margin-top:16px;padding:9px 16px;border-radius:999px;background:linear-gradient(135deg,var(--saffron),#ff5e3a);color:#1b0710;font-weight:700;text-decoration:none}.error{color:var(--muted);text-align:center;padding:30px}footer{text-align:center;color:var(--muted);padding:40px 0 50px;font-size:14px}.big{font-size:26px;color:var(--text);margin-bottom:6px}@media(max-width:480px){.wrap{padding:0 16px}header{padding-top:38px}.release{padding:19px}.release-head{display:block}.release time{display:block;margin-top:5px}}
+</style>
+</head>
+<body>
+<header class="wrap"><a href="index.html" aria-label="Utsav home"><img src="icon.png" alt="Utsav app icon: a glowing diya"></a><h1>Release notes</h1><p class="intro">New lights and little improvements for your Diwali.</p></header>
+<main class="wrap" id="releases" aria-live="polite"><p class="error">Loading releases…</p></main>
+<footer class="wrap"><div class="big">🪔 शुभ दीपावली 🪔</div>Wishing you light, joy and prosperity.<br><a href="index.html">Back to Utsav</a></footer>
+<script>
+(() => {
+  const target=document.getElementById('releases');
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function inline(text){
+    let out=esc(text);
+    out=out.replace(/`([^`]+)`/g,'<code>$1</code>');
+    out=out.replace(/\[([^\]]+)\]\(([^\s)]+)\)/g,(_,label,url)=>/^https?:\/\//i.test(url)?'<a href="'+url+'" rel="noopener noreferrer">'+label+'</a>':label);
+    out=out.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<em>$2</em>');
+    return out;
+  }
+  function markdown(source){
+    const lines=String(source||'').split(/\r?\n/), out=[];let para=[],list=false;
+    const flush=()=>{if(para.length){out.push('<p>'+para.map(inline).join('<br>')+'</p>');para=[];}};
+    const closeList=()=>{if(list){out.push('</ul>');list=false;}};
+    for(const line of lines){const h=line.match(/^#{1,3}\s+(.+)$/);const li=line.match(/^\s*[-*+]\s+(.+)$/);if(h){flush();closeList();const level=Math.min(h[0].match(/^#+/)[0].length+2,5);out.push('<h'+level+'>'+inline(h[1])+'</h'+level+'>');}else if(li){flush();if(!list){out.push('<ul>');list=true;}out.push('<li>'+inline(li[1])+'</li>');}else if(!line.trim()){flush();closeList();}else{closeList();para.push(line);}}
+    flush();closeList();return out.join('');
+  }
+  function urlOK(u){return /^https?:\/\//i.test(String(u||''))?esc(u):'https://github.com/praveenprk/utsav/releases';}
+  function render(items){
+    const releases=(items||[]).filter(r=>!r.draft&&!r.prerelease).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
+    if(!releases.length){target.innerHTML='<p class="error">Release notes are not available just now.</p>';return;}
+    target.innerHTML=releases.map((r,i)=>{const tag=r.tag||r.tag_name||'Release',title=r.name||tag,date=r.published_at?new Date(r.published_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';const download=r.zip_url||(r.assets||[]).find(a=>a.name==='Utsav.zip')?.browser_download_url||r.html_url||'https://github.com/praveenprk/utsav/releases';return '<article class="release '+(i===0?'latest':'')+'"><div class="release-head"><h2>'+esc(title)+(i===0?'<span class="badge">Latest</span>':'')+'</h2><time>'+esc(date)+'</time></div><div class="notes">'+markdown(r.body||'')+'</div><a class="download" href="'+urlOK(download)+'">Download '+esc(tag)+'</a></article>';}).join('');
+  }
+  fetch('releases.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(render).catch(()=>fetch('https://api.github.com/repos/praveenprk/utsav/releases?per_page=100').then(r=>{if(!r.ok)throw Error();return r.json();}).then(render).catch(()=>{target.innerHTML='<p class="error">Release notes are not available just now.</p>';}));
+})();
+</script>
+</body>
+</html>

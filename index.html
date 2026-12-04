@@ -23,6 +23,7 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
   body {
     margin: 0;
     font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
@@ -87,6 +88,9 @@
   .menubar .right span { margin: 0 0 0 14px; }
   .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
+  .preview-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; max-width:1000px; margin:18px auto 0; text-align:left; }
+  .preview-controls label { color:var(--muted); font-size:13px; }
+  .preview-controls select { display:block; width:100%; margin-top:4px; padding:9px 8px; border:1px solid var(--line); border-radius:9px; background:#24132d; color:var(--text); }
   section { padding: 72px 0 8px; }
   h2 { font-size: clamp(28px, 4vw, 38px); margin: 0 0 8px; letter-spacing: -0.01em; }
   .sub { color: var(--muted); margin: 0 0 32px; }
@@ -100,17 +104,26 @@
     display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 32px; align-items: center;
   }
   @media (max-width: 760px) { .menu-demo { grid-template-columns: 1fr; } }
-  .nsmenu {
-    background: rgba(40, 30, 50, 0.85); border: 1px solid var(--line); border-radius: 12px;
-    padding: 6px; font-size: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  }
-  .nsmenu div { padding: 4px 12px 4px 28px; border-radius: 6px; position: relative; display: flex; justify-content: space-between; }
-  .nsmenu div.on::before { content: "✓"; position: absolute; left: 10px; }
-  .nsmenu div.hdr { color: var(--muted); }
-  .nsmenu div.sub::after { content: "›"; color: var(--muted); }
-  .nsmenu div kbd { color: var(--muted); font-family: inherit; }
-  .nsmenu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 8px; }
-  .nsmenu div:hover:not(.hdr) { background: #2f6fe0; }
+  .settings-panel { width:100%; background:rgba(31,28,34,.97); color:#f5f3f7; border:1px solid #ffffff20; border-radius:18px; padding:16px; font-size:13px; box-shadow:0 20px 60px #0009; }
+  .panel-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .panel-icon { display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#f4c430,#ff7a00);font-size:24px; }
+  .panel-icon img { width:100%;height:100%;object-fit:cover;border-radius:11px; }
+  .panel-head strong { display:block;font-size:19px;color:#fff;line-height:1.2; }.panel-head small { color:#aaa; }
+  .master { margin-left:auto; }.tabs { display:flex;background:#ffffff0d;padding:3px;border-radius:9px;margin-bottom:12px; }
+  .tabs span { flex:1;text-align:center;padding:5px 0;color:#aaa;border-radius:7px; }.tabs .selected { background:#ffffff1b;color:#fff; }
+  .panel-card { padding:12px;background:#ffffff0a;border:1px solid #ffffff10;border-radius:13px; }
+  .panel-row { min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0; }
+  .pill { max-width:174px;background:#39353e;color:#fff;border:1px solid #ffffff17;border-radius:999px;padding:5px 10px;font-size:12px;white-space:nowrap; }
+  .seg-choice { background:#39353e;border-radius:8px;padding:3px;color:#aaa;font-size:10px;white-space:nowrap; }
+  .seg-choice b { display:inline-block;background:#ffffff20;border-radius:6px;padding:3px 5px;color:#fff;font-weight:500; }
+  .panel-preview { height:55px;margin:8px 0;border-radius:9px;background:radial-gradient(ellipse at top,#ff993344,transparent 65%),#120e16;display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px; }
+  .preview-dot { color:#ffd23f;text-shadow:0 0 9px currentColor;font-size:17px; }
+  .switch { width:34px;height:19px;border-radius:99px;background:#e77b22;display:inline-block;position:relative;flex:none; }
+  .switch::after { content:"";position:absolute;width:15px;height:15px;right:2px;top:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #0005; }
+  .master-switch { transform:scale(1.08); }.panel-card hr { border:0;border-top:1px solid #ffffff18;margin:8px 0; }
+  .panel-foot { display:flex;justify-content:space-between;color:#aaa;margin-top:13px; }
+  @media (max-width:600px) { .preview-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } .wrap { padding:0 16px; } header.hero { padding-top:44px; } }
+  @media (max-width:480px) { .menubar { font-size:10px;padding:0 7px; } .menubar > div:first-child span,.menubar #clock { display:none; } .menubar span { margin-right:7px; } }
 
   ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
   ol.steps li {
@@ -146,13 +159,20 @@
     <a class="btn ghost" href="#install">How to install</a>
   </div>
   <div class="meta">Free · macOS 13 or later · Apple Silicon &amp; Intel</div>
+  <div class="meta" id="version-line" hidden></div>
 
   <div class="screen" aria-label="Preview of the decorations hanging from a Mac menu bar">
     <div class="menubar">
       <div><span></span><b style="margin-right:16px">Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div>
       <div class="right"><span>🪔</span><span>Wi-Fi</span><span id="clock">Fri 8 Nov 7:30 PM</span></div>
     </div>
-    <canvas id="sky"></canvas>
+    <canvas id="sky" aria-label="Animated preview of Utsav decorations"></canvas>
+  </div>
+  <div class="preview-controls" aria-label="Live preview settings">
+    <label>Bulb style<select id="style"><option>Classic Bulbs</option><option>Rice Lights</option><option>Fairy Lights</option><option>Lotus</option><option>Diya Lamps</option><option>Little Stars</option><option>Globes</option><option>Jhalar Curtain</option><option>8-bit</option></select></label>
+    <label>Pattern<select id="pattern"><option>Twinkle</option><option>Chase</option><option>Wave</option><option>Alternate</option><option>Breathe</option><option>Sparkle</option><option>Meteor</option><option>Colour Cycle</option><option>Steady</option></select></label>
+    <label>Colours<select id="palette"><option>Festive Multicolour</option><option>Marigold</option><option>Rangoli</option><option>Peacock</option><option>Rani Pink</option><option>Gold</option><option>Warm White</option><option>Cool White</option><option>Pastel</option><option>Rainbow</option></select></label>
+    <label>Placement<select id="placement"><option>Top only</option><option>Around screen</option></select></label>
   </div>
 </header>
 
@@ -161,34 +181,35 @@
   <p class="sub">Each piece can be turned on or off from the 🪔 menu.</p>
   <div class="grid">
     <div class="card"><div class="emoji">🌼</div><h3>Marigold toran</h3><p>Orange and yellow garlands with mango leaves, and hanging strands that end in little temple bells.</p></div>
-    <div class="card"><div class="emoji">💡</div><h3>String lights</h3><p>Saffron, gold, rani pink, green and peacock-blue bulbs that glow and sway. Choose Steady, Twinkle, Chase or Colour Wave.</p></div>
+    <div class="card"><div class="emoji">💡</div><h3>String lights</h3><p>Saffron, gold, rani pink, green and peacock-blue bulbs that glow and sway. Choose from nine bulb styles, nine patterns and ten colour palettes.</p></div>
     <div class="card"><div class="emoji">🏮</div><h3>Akash kandils</h3><p>Star and traditional lanterns that swing gently and flicker.</p></div>
     <div class="card"><div class="emoji">✨</div><h3>Golden sparkles</h3><p>Tiny phuljhadi sparks drift down from the lights.</p></div>
     <div class="card"><div class="emoji">🎆</div><h3>Fireworks</h3><p>Rockets rise up your screen and burst into peonies, rings and golden willows, every minute or two or whenever you want.</p></div>
-    <div class="card"><div class="emoji">🪶</div><h3>Light as a feather</h3><p>Animated by Core Animation on the GPU, so it uses almost no CPU. It doesn't block clicks and stays out of full-screen apps.</p></div>
+    <div class="card"><div class="emoji">🪟</div><h3>Your screen, your way</h3><p>Hang lights at the top or around the screen. Put decorations behind windows to keep them on your desktop while you work.</p></div>
+    <div class="card"><div class="emoji">🪶</div><h3>Light as a feather</h3><p>Animated by Core Animation on the GPU. Decorations don’t block clicks and stay out of full-screen apps.</p></div>
   </div>
 </section>
 
 <section class="wrap">
   <div class="menu-demo">
-    <div class="nsmenu" aria-hidden="true">
-      <div class="hdr">✨ Happy Diwali! ✨</div><hr>
-      <div>Hide Decorations <kbd>⌘H</kbd></div>
-      <div>Behind Windows <kbd>⌘B</kbd></div><hr>
-      <div class="on">String Lights</div>
-      <div class="on">Marigold Toran</div>
-      <div class="on">Akash Kandil Lanterns</div>
-      <div class="on">Golden Sparkles</div><hr>
-      <div class="sub">Light Pattern</div>
-      <div class="sub">Fireworks</div>
-      <div class="sub">Opacity</div><hr>
-      <div class="on">Launch at Login</div><hr>
-      <div>Quit Utsav <kbd>⌘Q</kbd></div>
+    <div class="settings-panel" aria-hidden="true">
+      <div class="panel-head"><span class="panel-icon"><img src="icon.png" alt=""></span><div><strong>Utsav</strong><small>Diwali on your desktop.</small></div><span class="switch master-switch"></span></div>
+      <div class="tabs"><span class="selected">Lights</span><span>Decor</span><span>Fireworks</span></div>
+      <div class="panel-card"><div class="panel-row"><b>💡 &nbsp;String lights</b><span class="switch"></span></div>
+      <div class="panel-preview" aria-hidden="true"><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span><span class="preview-dot">●</span></div>
+      <div class="panel-row"><span>Placement</span><span class="seg-choice"><b>Top only</b> Around screen</span></div>
+      <div class="panel-row"><span>Bulbs</span><span class="pill">Classic Bulbs　⌄</span></div>
+      <div class="panel-row"><span>Pattern</span><span class="pill">Twinkle　⌄</span></div>
+      <div class="panel-row"><span>Colours</span><span class="pill">Festive Multicolour　⌄</span></div>
+      <hr style="border:0;border-top:1px solid #ffffff18;margin:8px 0">
+      <div class="panel-row"><span>Behind windows</span><span class="switch"></span></div>
+      <div class="panel-row"><span>Launch at login</span><span class="switch"></span></div></div>
+      <div class="panel-foot"><span>शुभ दीपावली 🪔</span><span>⏻ Quit</span></div>
     </div>
     <div>
       <h2>Make it yours</h2>
-      <p class="sub">Everything is in the 🪔 menu bar icon.</p>
-      <p>Pick a light pattern, choose how often fireworks go off (or press <b>Light Some Now!</b> for a celebration on demand), or switch on <b>Behind Windows</b> while you work so the decorations stay on your desktop, under your apps. It can also start automatically at login. It decorates every display you have.</p>
+      <p class="sub">Click the 🪔 menu bar icon to open the settings popover.</p>
+      <p>Choose Top only or Around screen placement, then make the lights your own with nine bulb styles, nine patterns and ten palettes. The Decor and Fireworks tabs include Marigold toran, Akash kandil lanterns, Golden sparkles, an opacity slider and <b>Light some now!</b>. Turn on <b>Behind windows</b> to keep decorations on your desktop, under your apps, or enable <b>Launch at login</b>.</p>
     </div>
   </div>
 </section>
@@ -208,6 +229,9 @@
   <h2>Questions</h2>
   <details><summary>Will it slow down my Mac?</summary><p>No. The lights, lanterns, sparkles and fireworks are animated by macOS's own graphics engine on the GPU, and the app itself sits at about 0% CPU.</p></details>
   <details><summary>Can it stay out of my way while I work?</summary><p>Yes. Turn on <b>Behind Windows</b> in the 🪔 menu and the lights and fireworks stay on your desktop, under your app windows.</p></details>
+  <details><summary>Can I change where the lights go?</summary><p>Yes. Choose <b>Top only</b> or <b>Around screen</b> to run lights down the sides and along the bottom too.</p></details>
+  <details><summary>Can I choose how the lights look?</summary><p>Yes. Pick from nine bulb styles, nine patterns and ten palettes, including Lotus, Jhalar Curtain, Twinkle, Meteor and Peacock.</p></details>
+  <details><summary>What does Behind windows do?</summary><p>It keeps decorations on your desktop, underneath app windows while you work.</p></details>
   <details><summary>Does it cover my menu bar icons?</summary><p>No. Everything hangs from the bottom edge of the menu bar, so your menus and status icons stay clear. Clicks pass straight through the decorations.</p></details>
   <details><summary>Does it work alongside other desktop apps and wallpapers?</summary><p>Yes. Utsav sits on top of your wallpaper and works with your other apps; clicks pass straight through.</p></details>
   <details><summary>How do I remove it?</summary><p>Choose <b>Quit Utsav</b> from the 🪔 menu and move the app from Applications to the Bin.</p></details>
@@ -217,15 +241,44 @@
 <footer class="wrap">
   <div class="big">🪔 शुभ दीपावली 🪔</div>
   Wishing you light, joy and prosperity.<br>
-  <a href="https://github.com/praveenprk/utsav/releases">All releases</a>
+  <a href="releases.html">Release notes</a> · <a href="https://github.com/praveenprk/utsav/releases">All releases</a>
 </footer>
 
+<script>
+(async()=>{
+  const line=document.getElementById('version-line');
+  const showVersion=tag=>{const a=document.createElement('a');a.href='releases.html';a.textContent='Version '+String(tag||'').replace(/^v/i,'')+' · Release notes';line.replaceChildren(a);line.hidden=false;};
+  try {
+    let response=await fetch('releases.json');
+    if(!response.ok)throw new Error('local release data unavailable');
+    const releases=await response.json();
+    if(!Array.isArray(releases)||!releases.length)throw new Error('empty release data');
+    showVersion(releases[0].tag);
+  } catch {
+    try {
+      const response=await fetch('https://api.github.com/repos/praveenprk/utsav/releases?per_page=20');
+      if(!response.ok)throw new Error('release API unavailable');
+      const releases=(await response.json()).filter(r=>!r.draft&&!r.prerelease);
+      if(releases.length)showVersion(releases[0].tag_name);
+    } catch { line.hidden=true; }
+  }
+})();
+</script>
 <script>
 (() => {
   const canvas = document.getElementById('sky');
   const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LIGHTS = ['#FF9933', '#FFD23F', '#FF2E88', '#2EE06A', '#B45CFF', '#FF3B30', '#3FD0FF'];
+  const PALETTES = {
+    'Festive Multicolour':['#FF9933','#FFD23F','#FF2E88','#2EE06A','#B45CFF','#FF3B30','#3FD0FF'],
+    Marigold:['#FF7A00','#FFC107','#FF9933','#FFB300'], Rangoli:['#FF2E88','#FFD23F','#00C2A8','#B45CFF','#FF7A00'],
+    Peacock:['#1E6FD9','#00A3A3','#2EAD5B','#F4C430'],'Rani Pink':['#FF2E88','#E0115F','#FF66B3','#B45CFF'],
+    Gold:['#FFD23F','#F4C430','#FFB300','#FFE08A'],'Warm White':['#FFE3B0','#FFD58A','#FFEBC7'],
+    'Cool White':['#E8F4FF','#CFE8FF','#FFFFFF'],Pastel:['#FFB3C7','#B5EAD7','#C7CEEA','#FFDAC1','#E2F0CB'],
+    Rainbow:['#FF3B30','#FF9500','#FFCC00','#34C759','#00C7BE','#007AFF','#AF52DE']
+  };
+  let LIGHTS = PALETTES['Festive Multicolour'];
+  const selected = id => document.getElementById(id).value;
   const LANTERNS = ['#E0115F', '#FF8C00', '#8E24AA', '#00A86B', '#D62828'];
   const MB = 26;               // mock menu bar height
   let W, H, span, bulbs, lanterns, strands, sparks = [], rockets = [], parts = [];
@@ -247,7 +300,19 @@
         const x = x0 + (j + 0.5) / per * span;
         if (x < -6 || x > W + 6) continue;
         bulbs.push({ x, y: wireY(x), tilt: (idx % 2 ? -0.16 : 0.16), c: idx % LIGHTS.length,
-                     ph: Math.random() * 6.28, f: 1.2 + Math.random() * 2, i: idx++ });
+                     ph: Math.random() * 6.28, f: 1.2 + Math.random() * 2, i: idx++, order: x / W });
+      }
+    }
+    if (selected('placement') === 'Around screen') {
+      const sideCount = Math.max(4, Math.floor(H / 42));
+      for (let j = 1; j <= sideCount; j++) {
+        const y = MB + (H - MB - 8) * j / (sideCount + 1);
+        for (const x of [8, W - 8]) bulbs.push({ x, y, tilt: 0, c: idx % LIGHTS.length, ph: Math.random() * 6.28, f: 1.2 + Math.random() * 2, i: idx++, order: 1 });
+      }
+      const bottomCount = Math.max(5, Math.floor(W / 42));
+      for (let j = 0; j <= bottomCount; j++) {
+        const x = W * j / bottomCount;
+        bulbs.push({ x, y: H - 8, tilt: Math.PI, c: idx % LIGHTS.length, ph: Math.random() * 6.28, f: 1.2 + Math.random() * 2, i: idx++, order: 1 });
       }
     }
     for (let i = 1; i < n; i++) {
@@ -292,7 +357,14 @@
   }
 
   function intensity(b, t) {
-    const v = .5 + .5 * Math.sin(t * b.f + b.ph);
+    const pattern = selected('pattern'), phase = t * b.f + b.ph;
+    if (pattern === 'Steady') return 1;
+    if (pattern === 'Alternate') return b.i % 2 ? 1 : .14;
+    if (pattern === 'Chase' || pattern === 'Meteor') return (Math.floor(t * 3 + b.i) % 8 === 0) ? 1 : .12;
+    if (pattern === 'Wave') return .12 + .88 * (.5 + .5 * Math.sin(t * 2 - b.order * 8));
+    if (pattern === 'Breathe') return .12 + .88 * (.5 + .5 * Math.sin(t * 1.2));
+    if (pattern === 'Sparkle') return Math.sin(phase * 4) > .82 ? 1 : .38;
+    const v = .5 + .5 * Math.sin(phase);
     return .2 + .8 * Math.pow(v, 2.2);
   }
 
@@ -366,11 +438,21 @@
     for (const b of bulbs) {
       const I = reduce ? 1 : intensity(b, t), tilt = b.tilt + .04 * Math.sin(t * 1.3 + b.ph);
       const cx = b.x - Math.sin(tilt) * 8, cy = b.y + Math.cos(tilt) * 8;
-      glow(cx, cy, 14, LIGHTS[b.c], .85 * I);
+      const bulbCol = LIGHTS[(b.c + (selected('pattern') === 'Colour Cycle' ? Math.floor(t / 1.5) : 0)) % LIGHTS.length];
+      glow(cx, cy, 14, bulbCol, .85 * I);
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(tilt);
+      const style = selected('style');
       ctx.fillStyle = '#2a512a'; ctx.fillRect(-1.8, -.5, 3.6, 4);
-      ctx.globalAlpha = .35 + .65 * I; ctx.fillStyle = LIGHTS[b.c];
-      ctx.beginPath(); ctx.ellipse(0, 7.75, 3, 4.75, 0, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = .35 + .65 * I; ctx.fillStyle = bulbCol;
+      if (style === 'Little Stars') { star(5.6, 1); ctx.fill(); }
+      else if (style === 'Lotus') { ctx.font = '15px sans-serif'; ctx.fillText('✿', -7, 15); }
+      else if (style === 'Diya Lamps') { ctx.font = '14px sans-serif'; ctx.fillText('🪔', -7, 16); }
+      else if (style === 'Jhalar Curtain') { ctx.fillRect(-.6, 3, 1.2, 22 + (b.i % 3) * 5); for (let yy=5; yy<27+(b.i%3)*5; yy+=5) { ctx.beginPath(); ctx.arc(0, yy, 1.3, 0, 6.2832); ctx.fill(); } }
+      else if (style === '8-bit') { ctx.fillRect(-3, 3, 6, 7); ctx.fillRect(-5, 5, 10, 3); }
+      else if (style === 'Globes') { ctx.beginPath(); ctx.arc(0, 8, 4.8, 0, 6.2832); ctx.fill(); }
+      else if (style === 'Fairy Lights') { ctx.beginPath(); ctx.arc(0, 3, 1.4, 0, 6.2832); ctx.fill(); }
+      else if (style === 'Rice Lights') { ctx.beginPath(); ctx.arc(0, 4, 2, 0, 6.2832); ctx.fill(); }
+      else { ctx.beginPath(); ctx.ellipse(0, 7.75, 3, 4.75, 0, 0, 6.2832); ctx.fill(); }
       ctx.globalAlpha = .2 + .45 * I; ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.ellipse(-.9, 6.3, .8, 1.8, 0, 0, 6.2832); ctx.fill();
       ctx.restore(); ctx.globalAlpha = 1;
@@ -417,13 +499,27 @@
       return true;
     });
 
-    if (!reduce) requestAnimationFrame(frame);
+    if (!reduce && running) requestAnimationFrame(frame);
   }
 
+  let running = false, raf = 0;
+  function resume() { if (!reduce && !document.hidden && onscreen && !running) { running = true; raf = requestAnimationFrame(frame); } }
+  function pause() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  let onscreen = true;
+  const observer = new IntersectionObserver(entries => { onscreen = entries[0].isIntersecting; onscreen ? resume() : pause(); });
+  observer.observe(canvas);
+  document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+  ['style','pattern','palette','placement'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+    if (id === 'palette') LIGHTS = PALETTES[selected('palette')];
+    layout();
+    if (reduce) frame(performance.now());
+  }));
+  LIGHTS = PALETTES[selected('palette')];
   layout();
-  addEventListener('resize', layout);
-  requestAnimationFrame(frame);
+  addEventListener('resize', () => { layout(); if (reduce) frame(performance.now()); });
+  if (reduce) frame(performance.now()); else resume();
 })();
+
 </script>
 </body>
 </html>
